@@ -28,5 +28,5 @@ def demo_rows() -> list[dict[str, str]]:
             day = start + timedelta(days=offset)
             demand = str(demand_by_day.get(offset, 0))
             stock_cells = tuple(map(str, stock)) if offset == _DAYS - 1 else ("", "", "")
-            rows.append(dict(zip(COLUMNS, (sku, day.isoformat(), demand, *stock_cells))))
+            rows.append(dict(zip(COLUMNS, (sku, day.isoformat(), demand, "0", *stock_cells))))
     return rows

@@ -24,7 +24,8 @@ SCENARIO = {
     ],
 }
 
-COLUMNS = ("sku", "date", "demand", "on_hand", "on_order", "backorders")
+COLUMNS = ("sku", "date", "demand", "missing", "on_hand", "on_order", "backorders")
+LEGACY_COLUMNS = ("sku", "date", "demand", "on_hand", "on_order", "backorders")
 MAX_UNITS = 1_000_000_000
 
 PARAMETERS = {
@@ -45,6 +46,12 @@ PARAMETERS = {
     },
     "service_level": {
         "label": "安全库存经验分位数", "type": "number", "default": 0.9, "min": 0.5, "max": 1.0,
+    },
+    "course_week_days": {
+        "label": "开课周窗口（天）", "type": "int", "default": 7, "min": 1, "max": 60,
+    },
+    "upper_quantile": {
+        "label": "需求上界经验分位数", "type": "number", "default": 0.95, "min": 0.5, "max": 1.0,
     },
 }
 EXAMPLE_OPTIONS = {key: rule["default"] for key, rule in PARAMETERS.items()}

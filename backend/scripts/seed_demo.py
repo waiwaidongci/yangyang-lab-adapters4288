@@ -7,8 +7,10 @@ from src.config.database import Session
 from src.constants.workflow import Role
 from src.domain.fixtures import demo_rows
 from src.domain.project_info import PROJECT
+from src.domain.records import parse_rows
 from src.models.account import Account
 from src.models.dataset import Dataset
+from src.models.sku_stock import SkuStock
 from src.services.catalog import add_dataset
 from src.utils.security import hash_password
 
@@ -29,6 +31,14 @@ def seed():
         dataset = session.scalar(select(Dataset).where(Dataset.name == name))
         if not dataset:
             dataset = add_dataset(session, name, demo_rows(), owner)
+        ledger = parse_rows(dataset.rows)
+        for history in ledger.histories:
+            if session.get(SkuStock, history.sku) is None:
+                snapshot = history.stock
+                session.add(SkuStock(
+                    sku=history.sku, on_hand=snapshot.on_hand, on_order=snapshot.on_order,
+                    backorders=snapshot.backorders, reserved=0, pending_recovery=0,
+                ))
         return {'accounts': session.scalar(select(func.count()).select_from(Account)),
                 'datasets': session.scalar(select(func.count()).select_from(Dataset)),
                 'demo_rows': len(dataset.rows), 'checksum': dataset.checksum}

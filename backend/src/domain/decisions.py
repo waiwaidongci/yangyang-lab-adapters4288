@@ -8,6 +8,10 @@ from .records import SkuHistory
 
 def stock_decision(history: SkuHistory, daily_rate: float, errors: list[float], options: dict) -> dict:
     """Use the nearest-rank quantile of actual minus predicted lead-time units."""
+    if not errors:
+        raise ValueError(
+            f"{history.sku} 的留出期没有全程在架的回测窗口，无法校准安全库存，请缩短留出期或补全在架记录。"
+        )
     lead_time = options["lead_time_days"]
     review_period = options["review_period_days"]
     rank = ceil(Decimal(str(options["service_level"])) * len(errors))
